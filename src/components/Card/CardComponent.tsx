@@ -212,7 +212,7 @@ export const CardComponent: React.FC<CardComponentProps> = ({ card }) => {
               </div>
             ) : (
               <div 
-                className="whitespace-pre-wrap space-y-1"
+                className={`whitespace-pre-wrap space-y-1 ${isClassroomTheme ? 'font-chalk text-xl font-bold text-slate-900 leading-snug' : ''}`}
                 onDoubleClick={() => canModify && setIsEditing(true)}
               >
                 {card.text.split('\n').map((line, idx) => {

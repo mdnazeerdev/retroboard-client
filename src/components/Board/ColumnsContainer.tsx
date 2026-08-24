@@ -181,21 +181,29 @@ export const ColumnsContainer: React.FC = () => {
         const columnTyping = getTypingIndicatorsForColumn(col.id);
         const isDraggingOver = dragOverColId === col.id;
 
+        const chalkUnderlines = ['chalk-underline-green text-emerald-300', 'chalk-underline-pink text-pink-300', 'chalk-underline-yellow text-amber-200', 'chalk-underline-blue text-sky-300'];
+        const chalkStyle = chalkUnderlines[index % 4];
+        const isClassroomTheme = boardTheme === 'chalkboard' || boardTheme === 'corkboard';
+
         return (
           <div
             key={col.id}
             onDragOver={(e) => handleDragOver(e, col.id)}
             onDragLeave={handleDragLeave}
             onDrop={(e) => handleDrop(e, col.id)}
-            className={`w-80 flex-shrink-0 flex flex-col h-full rounded-2xl glass-panel border ${
-              isDraggingOver ? 'border-indigo-500/50 bg-slate-900/80 scale-[1.01] shadow-2xl' : 'border-white/5'
+            className={`w-80 flex-shrink-0 flex flex-col h-full ${
+              isClassroomTheme
+                ? `bg-transparent border-r border-dashed border-white/20 pr-4 pb-4 ${isDraggingOver ? 'bg-white/5 scale-[1.01]' : ''}`
+                : `rounded-2xl glass-panel border ${isDraggingOver ? 'border-indigo-500/50 bg-slate-900/80 scale-[1.01] shadow-2xl' : 'border-white/5'}`
             } transition-all duration-200`}
           >
             {/* Column Header */}
             <div
               draggable={isFacilitator}
               onDragStart={(e) => handleColumnDragStart(e, col.id)}
-              className={`p-4 flex items-center justify-between border-b border-white/5 cursor-grab active:cursor-grabbing column-gradient-${index % 4}`}
+              className={`p-4 flex items-center justify-between border-b ${
+                isClassroomTheme ? 'border-white/10 mb-2' : 'border-white/5 column-gradient-' + (index % 4)
+              } cursor-grab active:cursor-grabbing`}
             >
               {editingColId === col.id ? (
                 <div className="flex items-center gap-1.5 w-full">
@@ -224,7 +232,9 @@ export const ColumnsContainer: React.FC = () => {
                 <div className="flex items-center justify-between w-full">
                   <h3 
                     onClick={() => startEditColumn(col.id, col.title)}
-                    className={`font-bold text-slate-200 text-sm leading-6 flex-1 ${boardTheme === 'chalkboard' || boardTheme === 'corkboard' ? 'font-chalk text-2xl tracking-wide text-amber-200/90' : ''} ${isFacilitator ? 'hover:text-indigo-400 hover:underline cursor-pointer' : ''}`}
+                    className={`font-bold text-slate-200 text-sm leading-6 flex-1 pb-1 ${
+                      isClassroomTheme ? `font-chalk text-3xl sm:text-4xl tracking-wide ${chalkStyle}` : ''
+                    } ${isFacilitator ? 'hover:text-indigo-400 hover:underline cursor-pointer' : ''}`}
                   >
                     {col.title}
                   </h3>
