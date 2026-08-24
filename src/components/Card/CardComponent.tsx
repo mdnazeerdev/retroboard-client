@@ -147,11 +147,11 @@ export const CardComponent: React.FC<CardComponentProps> = ({ card }) => {
       {/* 1. Header Information */}
       <div className="flex items-center justify-between text-[10px] text-slate-500 font-semibold uppercase tracking-wider select-none">
         <div className="flex items-center gap-1.5">
-          <span className="text-slate-400 bg-slate-900 px-1.5 py-0.5 rounded border border-white/5">
+          <span className={isClassroomTheme ? 'font-chalk text-base font-bold text-slate-800 tracking-normal' : 'text-slate-400 bg-slate-900 px-1.5 py-0.5 rounded border border-white/5'}>
             {isAuthor ? 'You' : card.authorName}
           </span>
           <span>•</span>
-          <span>{new Date(card.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+          <span className={isClassroomTheme ? 'font-chalk text-xs font-semibold text-slate-700' : ''}>{new Date(card.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
         </div>
 
         {/* Mask Badge */}
