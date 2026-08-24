@@ -303,7 +303,7 @@ export const ColumnsContainer: React.FC = () => {
                         () => handleAddCard(col.id)
                       )
                     }
-                    className="flex-1 text-xs bg-slate-950 border border-white/10 rounded-xl py-2 px-3 text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none min-h-[48px] max-h-36 scrollbar-thin"
+                    className="flex-1 text-xs bg-slate-950 border border-white/10 rounded-xl py-2 px-3 text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-y min-h-[48px] max-h-[30vh] select-text"
                   />
                   <button
                     onClick={() => handleAddCard(col.id)}

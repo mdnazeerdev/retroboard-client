@@ -181,7 +181,7 @@ export const CardComponent: React.FC<CardComponentProps> = ({ card }) => {
               value={editText}
               onChange={(e) => setEditText(e.target.value)}
               onKeyDown={(e) => handleBulletKeyDown(e, editText, setEditText, handleSaveText)}
-              className="w-full text-sm bg-slate-950 border border-white/10 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 min-h-[80px]"
+              className="w-full text-sm bg-slate-950 border border-white/10 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y min-h-[80px] max-h-[40vh] select-text"
               autoFocus
             />
             <div className="flex items-center justify-between">
@@ -416,7 +416,7 @@ export const CardComponent: React.FC<CardComponentProps> = ({ card }) => {
                 onChange={(e) => setNotesText(e.target.value)}
                 onKeyDown={(e) => handleBulletKeyDown(e, notesText, setNotesText, handleSaveNotes)}
                 placeholder="Write private notes... (Enter for bullet point, Ctrl+Enter to save)"
-                className="w-full text-xs bg-slate-950 border border-white/10 rounded-lg p-2.5 text-slate-200 focus:outline-none focus:ring-1 focus:ring-amber-500 min-h-[60px]"
+                className="w-full text-xs bg-slate-950 border border-white/10 rounded-lg p-2.5 text-slate-200 focus:outline-none focus:ring-1 focus:ring-amber-500 resize-y min-h-[60px] max-h-[35vh] select-text"
                 autoFocus
               />
               <div className="flex items-center justify-between">
