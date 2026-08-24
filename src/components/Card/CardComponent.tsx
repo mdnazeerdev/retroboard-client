@@ -18,7 +18,7 @@ const QUICK_EMOJIS = ['👍', '👎', '❤️', '🎉', '🚀', '💡'];
 export const CardComponent: React.FC<CardComponentProps> = ({ card }) => {
   const { 
     room, currentUser, updateCard, deleteCard, 
-    voteCard, createCard, addToast 
+    voteCard, createCard, addToast, boardTheme 
   } = useBoard();
 
   const [isEditing, setIsEditing] = useState(false);
@@ -128,10 +128,22 @@ export const CardComponent: React.FC<CardComponentProps> = ({ card }) => {
   // Card text reveal filter logic: hide content for everyone except author when unrevealed
   const isHidden = !card.revealed && !isAuthor;
 
+  // Sticky note color mapping
+  const colIndex = room.columns.findIndex(c => c.id === card.columnId);
+  const stickyColors = ['sticky-note-green', 'sticky-note-pink', 'sticky-note-yellow', 'sticky-note-blue'];
+  const stickyColorClass = stickyColors[(colIndex >= 0 ? colIndex : 0) % 4];
+  const isClassroomTheme = boardTheme === 'chalkboard' || boardTheme === 'corkboard';
+
   return (
-    <div className={`glass-card p-4 rounded-2xl relative flex flex-col gap-3 group border ${
-      isAuthor ? 'border-indigo-500/20 shadow-lg shadow-indigo-950/10' : 'border-white/5'
+    <div className={`glass-card p-4 rounded-2xl relative flex flex-col gap-3 group border transition-transform ${
+      isClassroomTheme ? `${stickyColorClass} rotate-[-0.5deg] hover:rotate-0 hover:scale-[1.02] shadow-xl border-black/10` : isAuthor ? 'border-indigo-500/20 shadow-lg shadow-indigo-950/10' : 'border-white/5'
     }`}>
+      {/* 3D Pushpin for classroom theme */}
+      {isClassroomTheme && (
+        <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10 text-base drop-shadow-md select-none">
+          📌
+        </div>
+      )}
       {/* 1. Header Information */}
       <div className="flex items-center justify-between text-[10px] text-slate-500 font-semibold uppercase tracking-wider select-none">
         <div className="flex items-center gap-1.5">

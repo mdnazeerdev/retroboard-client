@@ -38,6 +38,8 @@ interface BoardContextType {
   removeToast: (id: string) => void;
   theme: 'light' | 'dark';
   toggleTheme: () => void;
+  boardTheme: 'chalkboard' | 'corkboard' | 'cyber' | 'light';
+  setBoardTheme: (theme: 'chalkboard' | 'corkboard' | 'cyber' | 'light') => void;
 }
 
 const BoardContext = createContext<BoardContextType | undefined>(undefined);
@@ -63,21 +65,40 @@ export const BoardProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const saved = localStorage.getItem('retroboard_theme');
     return (saved as 'light' | 'dark') || 'dark';
   });
+
+  const [boardTheme, setBoardThemeState] = useState<'chalkboard' | 'corkboard' | 'cyber' | 'light'>(() => {
+    const saved = localStorage.getItem('retroboard_board_theme');
+    return (saved as 'chalkboard' | 'corkboard' | 'cyber' | 'light') || 'chalkboard';
+  });
   
   // Keep tracks of active remote cursors to prune them if inactive
   const cursorExpiryTimers = useRef<{ [userId: string]: any }>({});
 
   useEffect(() => {
-    if (theme === 'light') {
+    document.body.classList.remove('light-theme', 'chalkboard-theme', 'corkboard-theme');
+    
+    if (boardTheme === 'light') {
       document.body.classList.add('light-theme');
-    } else {
-      document.body.classList.remove('light-theme');
+    } else if (boardTheme === 'chalkboard') {
+      document.body.classList.add('chalkboard-theme');
+    } else if (boardTheme === 'corkboard') {
+      document.body.classList.add('corkboard-theme');
     }
-    localStorage.setItem('retroboard_theme', theme);
-  }, [theme]);
+    localStorage.setItem('retroboard_board_theme', boardTheme);
+  }, [boardTheme]);
+
+  const setBoardTheme = (newTheme: 'chalkboard' | 'corkboard' | 'cyber' | 'light') => {
+    setBoardThemeState(newTheme);
+    if (newTheme === 'light') {
+      setTheme('light');
+    } else {
+      setTheme('dark');
+    }
+  };
 
   const toggleTheme = () => {
     setTheme(prev => (prev === 'light' ? 'dark' : 'light'));
+    setBoardThemeState(prev => (prev === 'light' ? 'chalkboard' : 'light'));
   };
 
   const addToast = (type: ToastMessage['type'], message: string) => {
@@ -381,6 +402,8 @@ export const BoardProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         removeToast,
         theme,
         toggleTheme,
+        boardTheme,
+        setBoardTheme,
       }}
     >
       {children}

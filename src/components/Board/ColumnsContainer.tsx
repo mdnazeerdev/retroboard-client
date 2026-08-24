@@ -14,7 +14,7 @@ export const ColumnsContainer: React.FC = () => {
   const { 
     room, currentUser, createColumn, updateColumn, 
     deleteColumn, reorderColumns, createCard, moveCard, 
-    sendTyping, typingUsers, addToast 
+    sendTyping, typingUsers, addToast, boardTheme
   } = useBoard();
 
   const [isAddingCol, setIsAddingCol] = useState(false);
@@ -224,7 +224,7 @@ export const ColumnsContainer: React.FC = () => {
                 <div className="flex items-center justify-between w-full">
                   <h3 
                     onClick={() => startEditColumn(col.id, col.title)}
-                    className={`font-bold text-slate-200 text-sm leading-6 flex-1 ${isFacilitator ? 'hover:text-indigo-400 hover:underline cursor-pointer' : ''}`}
+                    className={`font-bold text-slate-200 text-sm leading-6 flex-1 ${boardTheme === 'chalkboard' || boardTheme === 'corkboard' ? 'font-chalk text-2xl tracking-wide text-amber-200/90' : ''} ${isFacilitator ? 'hover:text-indigo-400 hover:underline cursor-pointer' : ''}`}
                   >
                     {col.title}
                   </h3>
@@ -347,6 +347,26 @@ export const ColumnsContainer: React.FC = () => {
               <span>Add Column</span>
             </button>
           )}
+        </div>
+      )}
+
+      {/* Wooden Chalk Ledge Bar */}
+      {boardTheme === 'chalkboard' && (
+        <div className="fixed bottom-0 left-0 right-0 z-20 flex items-center justify-between px-6 py-1.5 bg-amber-950/90 border-t-4 border-amber-900/90 shadow-2xl text-xs text-amber-200/80 select-none backdrop-blur-md">
+          <div className="flex items-center gap-3">
+            <span className="font-bold text-[11px] text-amber-300 tracking-wider">CHALK LEDGE</span>
+            <div className="flex items-center gap-2">
+              <span className="w-7 h-2 bg-white rounded-sm shadow-md inline-block" title="White Chalk"></span>
+              <span className="w-7 h-2 bg-amber-200 rounded-sm shadow-md inline-block" title="Yellow Chalk"></span>
+              <span className="w-7 h-2 bg-rose-300 rounded-sm shadow-md inline-block" title="Pink Chalk"></span>
+              <span className="w-7 h-2 bg-sky-300 rounded-sm shadow-md inline-block" title="Blue Chalk"></span>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="px-2.5 py-0.5 bg-slate-800 border border-amber-900/80 rounded-md text-[10px] text-amber-200 font-mono shadow-md">
+              🧹 FELT ERASER
+            </div>
+          </div>
         </div>
       )}
 

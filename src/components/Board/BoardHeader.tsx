@@ -6,7 +6,7 @@ import { ExportMenu } from '../Export/ExportMenu';
 import { ConfirmModal } from '../ConfirmModal';
 import { 
   Users, Lock, Unlock, Eye, EyeOff, Trash2, 
-  RotateCcw, Copy, Check, LogOut, Edit3, Save, X, Sun, Moon 
+  RotateCcw, Copy, Check, LogOut, Edit3, Save, X, Sun, Moon, Palette 
 } from 'lucide-react';
 
 interface BoardHeaderProps {
@@ -17,12 +17,13 @@ export const BoardHeader: React.FC<BoardHeaderProps> = ({ onLeave }) => {
   const { 
     room, currentUser, updateSprintInfo, lockBoard, 
     revealBoard, clearVotes, resetBoard, addToast,
-    theme, toggleTheme
+    theme, toggleTheme, boardTheme, setBoardTheme
   } = useBoard();
 
   const [copiedId, setCopiedId] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [isEditingSprint, setIsEditingSprint] = useState(false);
+  const [showThemeMenu, setShowThemeMenu] = useState(false);
 
   // Modal confirmation states
   const [showClearVotesModal, setShowClearVotesModal] = useState(false);
@@ -230,14 +231,54 @@ export const BoardHeader: React.FC<BoardHeaderProps> = ({ onLeave }) => {
           {/* Export utility */}
           <ExportMenu />
 
-          {/* Theme Toggle */}
-          <button
-            onClick={toggleTheme}
-            title={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
-            className="p-2 rounded-xl bg-slate-900/60 border border-white/5 hover:border-white/10 text-slate-400 hover:text-indigo-400 transition-all duration-150 cursor-pointer"
-          >
-            {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
-          </button>
+          {/* Theme Selector */}
+          <div className="relative">
+            <button
+              onClick={() => setShowThemeMenu(prev => !prev)}
+              title="Change Board Theme"
+              className="p-2 rounded-xl bg-slate-900/60 border border-white/5 hover:border-white/10 text-slate-400 hover:text-emerald-400 transition-all duration-150 flex items-center gap-1 text-xs font-semibold cursor-pointer"
+            >
+              <Palette className="w-4 h-4 text-emerald-400" />
+              <span className="hidden sm:inline capitalize">{boardTheme}</span>
+            </button>
+
+            {showThemeMenu && (
+              <div className="absolute right-0 mt-2 w-44 glass-panel rounded-2xl p-2 shadow-2xl z-[100] border border-white/10 flex flex-col gap-1">
+                <button
+                  onClick={() => { setBoardTheme('chalkboard'); setShowThemeMenu(false); }}
+                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
+                    boardTheme === 'chalkboard' ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/30' : 'text-slate-300 hover:bg-white/5'
+                  }`}
+                >
+                  <span>🌲</span> Chalkboard
+                </button>
+                <button
+                  onClick={() => { setBoardTheme('corkboard'); setShowThemeMenu(false); }}
+                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
+                    boardTheme === 'corkboard' ? 'bg-amber-600/30 text-amber-300 border border-amber-500/30' : 'text-slate-300 hover:bg-white/5'
+                  }`}
+                >
+                  <span>📌</span> Corkboard
+                </button>
+                <button
+                  onClick={() => { setBoardTheme('cyber'); setShowThemeMenu(false); }}
+                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
+                    boardTheme === 'cyber' ? 'bg-indigo-600/30 text-indigo-300 border border-indigo-500/30' : 'text-slate-300 hover:bg-white/5'
+                  }`}
+                >
+                  <span>🌌</span> Cyber Dark
+                </button>
+                <button
+                  onClick={() => { setBoardTheme('light'); setShowThemeMenu(false); }}
+                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
+                    boardTheme === 'light' ? 'bg-amber-500/30 text-amber-300 border border-amber-500/30' : 'text-slate-300 hover:bg-white/5'
+                  }`}
+                >
+                  <span>☀️</span> Light Mode
+                </button>
+              </div>
+            )}
+          </div>
 
           {/* Leave board */}
           <button
