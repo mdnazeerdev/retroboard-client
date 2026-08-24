@@ -1,0 +1,277 @@
+@import url("https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Inter:wght@400;500;600;700&display=swap");
+
+.frame {
+  width: 100%;
+  background: linear-gradient(155deg, #6b4423, #4a2f18);
+  border-radius: 12px;
+  padding: 18px;
+  box-sizing: border-box;
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+.board {
+  width: 100%;
+  background: radial-gradient(ellipse at top, #1e5240 0%, #123a2c 55%, #0c2e22 100%);
+  border-radius: 6px;
+  padding-bottom: 28px;
+  box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.5);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 28px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.toolbarLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #f0a94e, #e8729a);
+  flex-shrink: 0;
+}
+
+.boardTitle {
+  color: #f2f2ea;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.teamPill {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  padding: 5px 10px;
+  cursor: pointer;
+  background: transparent;
+}
+
+.toolbarRight {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 13px;
+}
+
+.toolbarAction {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #f0a94e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #4a2f18;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 0 28px;
+  gap: 0;
+}
+
+@media (max-width: 900px) {
+  .columns {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.column {
+  padding: 0 16px;
+  min-height: 180px;
+}
+
+.column:not(:last-child) {
+  border-right: 1px dashed rgba(255, 255, 255, 0.15);
+}
+
+.columnHeader {
+  margin-bottom: 20px;
+}
+
+.columnTitle {
+  font-family: "Kalam", "Comic Sans MS", cursive;
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.notesList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dropZone {
+  min-height: 20px;
+  border-radius: 4px;
+  transition: background 0.15s ease;
+}
+
+.dropZoneActive {
+  background: rgba(255, 255, 255, 0.06);
+  outline: 1px dashed rgba(255, 255, 255, 0.25);
+}
+
+.note {
+  border-radius: 3px;
+  padding: 16px 14px 12px;
+  box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.35);
+  position: relative;
+  cursor: grab;
+  transition: transform 0.15s ease;
+}
+
+.note:hover {
+  transform: rotate(0deg) scale(1.03) !important;
+  z-index: 2;
+}
+
+.note[data-dragging="true"] {
+  opacity: 0.3;
+}
+
+.pin {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.4);
+}
+
+.noteText {
+  font-family: "Kalam", "Comic Sans MS", cursive;
+  font-size: 14.5px;
+  line-height: 1.35;
+  color: #2a2a2a;
+  margin: 0 0 14px;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.noteMeta {
+  font-family: "Kalam", "Comic Sans MS", cursive;
+  font-size: 11px;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.deleteBtn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  opacity: 0;
+  padding: 2px;
+  border-radius: 3px;
+  color: rgba(0, 0, 0, 0.5);
+}
+
+.note:hover .deleteBtn {
+  opacity: 1;
+}
+
+.addNoteBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 12.5px;
+  padding: 9px 10px;
+  cursor: pointer;
+  font-family: inherit;
+  width: 100%;
+}
+
+.addNoteBtn:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.composer {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 4px;
+  padding: 10px;
+}
+
+.composerTextarea {
+  width: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  font-family: "Kalam", "Comic Sans MS", cursive;
+  font-size: 13px;
+  min-height: 54px;
+  box-sizing: border-box;
+  background: transparent;
+}
+
+.composerActions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.composerCancel {
+  font-size: 12px;
+  padding: 4px 10px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: #666;
+  font-family: inherit;
+}
+
+.composerSubmit {
+  font-size: 12px;
+  padding: 4px 10px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  color: #fff;
+  font-family: inherit;
+}

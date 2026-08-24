@@ -40,6 +40,7 @@ export const BoardHeader: React.FC<BoardHeaderProps> = ({ onLeave }) => {
   if (!room || !currentUser) return null;
 
   const isFacilitator = currentUser.role === 'facilitator';
+  const isLightMode = boardTheme === 'light';
 
   // Copy helpers
   const handleCopyId = () => {
@@ -77,27 +78,22 @@ export const BoardHeader: React.FC<BoardHeaderProps> = ({ onLeave }) => {
   const excessUsersCount = activeUsersList.length - 5;
 
   return (
-    <header className="glass-panel border-b border-white/5 py-4 px-6 relative z-30 flex flex-col md:flex-row gap-4 justify-between items-center shadow-lg">
+    <header className="border-b border-white/10 px-6 py-3.5 relative z-30 flex flex-col md:flex-row gap-4 justify-between items-center bg-slate-950/20 backdrop-blur-md">
       {/* 1. Brand & Room ID */}
-      <div className="flex items-center gap-4 flex-wrap">
-        <div className="flex flex-col">
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-2">
-              <div className="grid grid-cols-2 gap-0.5 w-5 h-5 rounded overflow-hidden">
-                <span className="bg-emerald-400"></span>
-                <span className="bg-rose-400"></span>
-                <span className="bg-amber-300"></span>
-                <span className="bg-sky-400"></span>
-              </div>
-              <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-emerald-300 via-indigo-200 to-pink-300">
-                Retroboard: {room.name}
-              </span>
-            </div>
-          </div>
-          <span className="text-xs text-slate-400 font-semibold mt-0.5 truncate max-w-[200px]">
-            {room.name}
-          </span>
-        </div>
+      <div className="flex items-center gap-3 flex-wrap">
+        <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-400 to-pink-400 flex-shrink-0 shadow-sm" />
+        <span className="text-slate-100 text-sm sm:text-base font-semibold tracking-tight">
+          Retroboard: {room.name}
+        </span>
+        <button
+          type="button"
+          onClick={() => setIsEditingSprint(true)}
+          className="flex items-center gap-1 text-slate-300 text-xs px-2.5 py-1 rounded-md border border-white/15 hover:border-white/30 bg-transparent transition-colors cursor-pointer font-medium"
+        >
+          <span>{room.sprintInfo.teamName || 'Team Alpha'}</span>
+          <Edit3 className="w-3 h-3 text-slate-400" />
+        </button>
+      </div>
 
         {/* Copy Tools */}
         <div className="flex items-center gap-1.5 bg-slate-900/40 p-1 rounded-xl border border-white/5">
@@ -118,7 +114,6 @@ export const BoardHeader: React.FC<BoardHeaderProps> = ({ onLeave }) => {
             <span className="sr-only sm:not-sr-only">Link</span>
           </button>
         </div>
-      </div>
 
       {/* 2. Sprint Details View */}
       <div className="flex items-center gap-3 bg-slate-900/30 border border-white/5 px-4 py-2 rounded-2xl max-w-xl">
@@ -241,47 +236,54 @@ export const BoardHeader: React.FC<BoardHeaderProps> = ({ onLeave }) => {
             <button
               onClick={() => setShowThemeMenu(prev => !prev)}
               title="Change Board Theme"
-              className="p-2 rounded-xl bg-slate-900/60 border border-white/5 hover:border-white/10 text-slate-400 hover:text-emerald-400 transition-all duration-150 flex items-center gap-1 text-xs font-semibold cursor-pointer"
+              className={`p-2 rounded-xl border transition-all duration-150 flex items-center gap-1.5 text-xs font-semibold cursor-pointer ${
+                isLightMode ? 'bg-slate-100 border-slate-300 text-slate-800 hover:bg-slate-200' : 'bg-slate-900/60 border-white/10 text-slate-300 hover:text-emerald-400'
+              }`}
             >
               <Palette className="w-4 h-4 text-emerald-400" />
               <span className="hidden sm:inline capitalize">{boardTheme}</span>
             </button>
 
             {showThemeMenu && (
-              <div className="absolute right-0 mt-2 w-44 glass-panel rounded-2xl p-2 shadow-2xl z-[100] border border-white/10 flex flex-col gap-1">
-                <button
-                  onClick={() => { setBoardTheme('chalkboard'); setShowThemeMenu(false); }}
-                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
-                    boardTheme === 'chalkboard' ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/30' : 'text-slate-300 hover:bg-white/5'
-                  }`}
-                >
-                  <span>🌲</span> Chalkboard
-                </button>
-                <button
-                  onClick={() => { setBoardTheme('corkboard'); setShowThemeMenu(false); }}
-                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
-                    boardTheme === 'corkboard' ? 'bg-amber-600/30 text-amber-300 border border-amber-500/30' : 'text-slate-300 hover:bg-white/5'
-                  }`}
-                >
-                  <span>📌</span> Corkboard
-                </button>
-                <button
-                  onClick={() => { setBoardTheme('cyber'); setShowThemeMenu(false); }}
-                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
-                    boardTheme === 'cyber' ? 'bg-indigo-600/30 text-indigo-300 border border-indigo-500/30' : 'text-slate-300 hover:bg-white/5'
-                  }`}
-                >
-                  <span>🌌</span> Cyber Dark
-                </button>
-                <button
-                  onClick={() => { setBoardTheme('light'); setShowThemeMenu(false); }}
-                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
-                    boardTheme === 'light' ? 'bg-amber-500/30 text-amber-300 border border-amber-500/30' : 'text-slate-300 hover:bg-white/5'
-                  }`}
-                >
-                  <span>☀️</span> Light Mode
-                </button>
-              </div>
+              <>
+                <div className="fixed inset-0 z-[90]" onClick={() => setShowThemeMenu(false)} />
+                <div className={`absolute right-0 mt-2 w-48 rounded-xl p-1.5 shadow-2xl z-[100] border flex flex-col gap-1 ${
+                  isLightMode ? 'bg-white border-slate-300 text-slate-900 shadow-xl' : 'bg-slate-900 border-white/15 text-slate-100 shadow-black/90'
+                }`}>
+                  <button
+                    onClick={() => { setBoardTheme('chalkboard'); setShowThemeMenu(false); }}
+                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
+                      boardTheme === 'chalkboard' ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/30' : isLightMode ? 'text-slate-800 hover:bg-slate-100' : 'text-slate-200 hover:bg-white/10'
+                    }`}
+                  >
+                    <span>🌲</span> Chalkboard
+                  </button>
+                  <button
+                    onClick={() => { setBoardTheme('corkboard'); setShowThemeMenu(false); }}
+                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
+                      boardTheme === 'corkboard' ? 'bg-amber-600/30 text-amber-300 border border-amber-500/30' : isLightMode ? 'text-slate-800 hover:bg-slate-100' : 'text-slate-200 hover:bg-white/10'
+                    }`}
+                  >
+                    <span>📌</span> Corkboard
+                  </button>
+                  <button
+                    onClick={() => { setBoardTheme('cyber'); setShowThemeMenu(false); }}
+                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
+                      boardTheme === 'cyber' ? 'bg-indigo-600/30 text-indigo-300 border border-indigo-500/30' : isLightMode ? 'text-slate-800 hover:bg-slate-100' : 'text-slate-200 hover:bg-white/10'
+                    }`}
+                  >
+                    <span>🌌</span> Cyber Dark
+                  </button>
+                  <button
+                    onClick={() => { setBoardTheme('light'); setShowThemeMenu(false); }}
+                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
+                      boardTheme === 'light' ? 'bg-indigo-500/20 text-indigo-600 border border-indigo-500/30' : isLightMode ? 'text-slate-800 hover:bg-slate-100' : 'text-slate-200 hover:bg-white/10'
+                    }`}
+                  >
+                    <span>☀️</span> Light Mode
+                  </button>
+                </div>
+              </>
             )}
           </div>
 

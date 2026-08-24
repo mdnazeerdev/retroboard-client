@@ -26,6 +26,7 @@ export const ColumnsContainer: React.FC = () => {
 
   // Track card inputs per column
   const [cardInputs, setCardInputs] = useState<{ [colId: string]: string }>({});
+  const [activeComposerCol, setActiveComposerCol] = useState<string | null>(null);
 
   // Drag over states for styling feedback
   const [dragOverColId, setDragOverColId] = useState<string | null>(null);
@@ -175,15 +176,20 @@ export const ColumnsContainer: React.FC = () => {
   };
 
   return (
-    <div id="retro-board-columns" className="flex-1 overflow-x-auto overflow-y-hidden flex items-start gap-5 pr-4 select-none">
+    <div id="retro-board-columns" className="flex-1 w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-0 px-4 lg:px-6 select-none min-h-[500px]">
       {room.columns.map((col, index) => {
         const colCards = room.cards.filter(c => c.columnId === col.id);
         const columnTyping = getTypingIndicatorsForColumn(col.id);
         const isDraggingOver = dragOverColId === col.id;
 
-        const chalkUnderlines = ['chalk-underline-green text-emerald-300', 'chalk-underline-pink text-pink-300', 'chalk-underline-yellow text-amber-200', 'chalk-underline-blue text-sky-300'];
-        const chalkStyle = chalkUnderlines[index % 4];
+        const columnAccents = ['#7cc576', '#e8729a', '#f0a94e', '#5eb3e8'];
+        const accentColor = columnAccents[index % 4];
         const isClassroomTheme = boardTheme === 'chalkboard' || boardTheme === 'corkboard';
+        const isLightMode = boardTheme === 'light';
+
+        const colBorderStyle = isLightMode
+          ? (index < room.columns.length - 1 ? 'border-r border-dashed border-slate-300' : '')
+          : (index < room.columns.length - 1 ? 'border-r border-dashed border-white/15' : '');
 
         return (
           <div
@@ -191,9 +197,11 @@ export const ColumnsContainer: React.FC = () => {
             onDragOver={(e) => handleDragOver(e, col.id)}
             onDragLeave={handleDragLeave}
             onDrop={(e) => handleDrop(e, col.id)}
-            className={`w-72 sm:w-76 flex-shrink-0 flex flex-col h-full ${
-              isClassroomTheme
-                ? `bg-transparent border-r border-dashed border-white/20 pr-3 pb-3 ${isDraggingOver ? 'bg-white/5 scale-[1.01]' : ''}`
+            className={`w-full flex flex-col h-full ${
+              isLightMode
+                ? `bg-transparent ${colBorderStyle} px-4 pb-3 ${isDraggingOver ? 'bg-slate-100 scale-[1.01]' : ''}`
+                : isClassroomTheme
+                ? `bg-transparent ${colBorderStyle} px-4 pb-3 ${isDraggingOver ? 'bg-white/5 scale-[1.01]' : ''}`
                 : `rounded-2xl glass-panel border ${isDraggingOver ? 'border-indigo-500/50 bg-slate-900/80 scale-[1.01] shadow-2xl' : 'border-white/5'}`
             } transition-all duration-200`}
           >
@@ -201,9 +209,7 @@ export const ColumnsContainer: React.FC = () => {
             <div
               draggable={isFacilitator}
               onDragStart={(e) => handleColumnDragStart(e, col.id)}
-              className={`p-3 flex items-center justify-between border-b ${
-                isClassroomTheme ? 'border-white/10 mb-2' : 'border-white/5 column-gradient-' + (index % 4)
-              } cursor-grab active:cursor-grabbing`}
+              className="p-3 mb-2 flex flex-col justify-between cursor-grab active:cursor-grabbing"
             >
               {editingColId === col.id ? (
                 <div className="flex items-center gap-1.5 w-full">
@@ -229,36 +235,42 @@ export const ColumnsContainer: React.FC = () => {
                   </button>
                 </div>
               ) : (
-                <div className="flex items-center justify-between w-full">
-                  <h3 
-                    onClick={() => startEditColumn(col.id, col.title)}
-                    className={`font-bold text-slate-200 text-sm leading-6 flex-1 pb-1 ${
-                      isClassroomTheme ? `font-chalk text-2xl sm:text-3xl tracking-wide ${chalkStyle}` : ''
-                    } ${isFacilitator ? 'hover:text-indigo-400 hover:underline cursor-pointer' : ''}`}
-                  >
-                    {col.title}
-                  </h3>
-                  
-                  <div className="flex items-center gap-1.5 ml-2">
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-slate-950/80 border border-white/5 text-slate-400 font-bold">
-                      {colCards.length}
-                    </span>
-                    {isFacilitator && room.columns.length > 1 && (
-                      <button
-                        onClick={() => handleDeleteColumn(col.id, col.title)}
-                        className="p-1 hover:bg-rose-500/10 text-slate-500 hover:text-rose-400 rounded-lg transition-colors cursor-pointer"
-                        title="Delete Column"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    )}
+                <div className="flex flex-col w-full">
+                  <div className="flex items-center justify-between">
+                    <h3 
+                      onClick={() => startEditColumn(col.id, col.title)}
+                      className={`font-kalam text-xl sm:text-2xl font-bold leading-tight flex-1 ${isLightMode ? 'text-slate-900' : ''} ${isFacilitator ? 'hover:underline cursor-pointer' : ''}`}
+                      style={{ color: isLightMode ? '#0f172a' : (isClassroomTheme ? accentColor : undefined) }}
+                    >
+                      {col.title}
+                    </h3>
+                    
+                    <div className="flex items-center gap-1 ml-2">
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${isLightMode ? 'bg-slate-200 text-slate-800 border border-slate-300' : 'bg-black/40 border border-white/10 text-slate-300'}`}>
+                        {colCards.length}
+                      </span>
+                      {isFacilitator && room.columns.length > 1 && (
+                        <button
+                          onClick={() => handleDeleteColumn(col.id, col.title)}
+                          className="p-1 hover:bg-rose-500/10 text-slate-400 hover:text-rose-400 rounded-lg transition-colors cursor-pointer"
+                          title="Delete Column"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
                   </div>
+                  {(isClassroomTheme || isLightMode) && (
+                    <svg width="100%" height="6" viewBox="0 0 140 6" preserveAspectRatio="none" aria-hidden="true" className="mt-1">
+                      <path d="M0,3 Q17,0 35,3 T70,3 T105,3 T140,3" stroke={isLightMode ? '#475569' : accentColor} strokeWidth="2" fill="none" opacity="0.8" />
+                    </svg>
+                  )}
                 </div>
               )}
             </div>
 
-            {/* Column Cards scrollable area */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-3 scrollbar-thin">
+            {/* Column Cards scrollable area matching RetroBoard.module.css */}
+            <div className="flex-1 overflow-y-auto px-1 py-2 flex flex-col gap-[14px] scrollbar-thin">
               {colCards.map((card) => (
                 <div
                   key={card.id}
@@ -286,79 +298,63 @@ export const ColumnsContainer: React.FC = () => {
               )}
             </div>
 
-            {/* Card Composer block */}
+            {/* Card Composer block matching Column.tsx */}
             {!isLocked && (
-              <div className="p-4 border-t border-white/5 bg-slate-950/20 rounded-b-2xl">
-                <div className="flex gap-2">
-                  <textarea
-                    placeholder="Write a card... (Enter for bullet point, Ctrl+Enter to submit)"
-                    rows={2}
-                    value={cardInputs[col.id] || ''}
-                    onChange={(e) => handleCardInputChange(col.id, e.target.value)}
-                    onKeyDown={(e) => 
-                      handleBulletKeyDown(
-                        e, 
-                        cardInputs[col.id] || '', 
-                        (val) => setCardInputs(prev => ({ ...prev, [col.id]: val })), 
-                        () => handleAddCard(col.id)
-                      )
-                    }
-                    className="flex-1 text-xs bg-slate-950 border border-white/10 rounded-xl py-2 px-3 text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-y min-h-[48px] max-h-[30vh] select-text"
-                  />
+              <div className="mt-3">
+                {activeComposerCol === col.id ? (
+                  <div className="bg-white/95 rounded p-2.5 shadow-md">
+                    <textarea
+                      autoFocus
+                      placeholder="Type a note..."
+                      value={cardInputs[col.id] || ''}
+                      onChange={(e) => handleCardInputChange(col.id, e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && !e.shiftKey) {
+                          e.preventDefault();
+                          handleAddCard(col.id);
+                          setActiveComposerCol(null);
+                        }
+                        if (e.key === 'Escape') {
+                          setActiveComposerCol(null);
+                        }
+                      }}
+                      className="w-full border-none outline-none resize-none font-kalam text-xs text-slate-900 min-h-[54px] bg-transparent"
+                    />
+                    <div className="flex gap-1.5 justify-end mt-1">
+                      <button
+                        type="button"
+                        onClick={() => setActiveComposerCol(null)}
+                        className="text-xs px-2.5 py-1 text-slate-600 hover:text-slate-900 font-medium bg-transparent cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleAddCard(col.id);
+                          setActiveComposerCol(null);
+                        }}
+                        style={{ background: accentColor }}
+                        className="text-xs px-2.5 py-1 text-white font-medium rounded shadow-sm hover:brightness-110 cursor-pointer"
+                      >
+                        Add
+                      </button>
+                    </div>
+                  </div>
+                ) : (
                   <button
-                    onClick={() => handleAddCard(col.id)}
-                    className="p-2 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-white transition-colors cursor-pointer"
+                    type="button"
+                    onClick={() => setActiveComposerCol(col.id)}
+                    className="w-full flex items-center justify-center gap-1.5 py-2 px-2.5 border border-dashed border-white/25 hover:border-white/45 rounded text-white/55 hover:text-white/85 text-xs transition-colors cursor-pointer font-medium"
                   >
-                    <Plus className="w-4 h-4" />
+                    <Plus size={13} /> Add note
                   </button>
-                </div>
+                )}
               </div>
             )}
           </div>
         );
       })}
-
-      {/* Add Column button */}
-      {isFacilitator && (
-        <div className="w-80 flex-shrink-0">
-          {isAddingCol ? (
-            <form onSubmit={handleAddColumn} className="glass-panel p-4 border border-white/10 rounded-2xl space-y-3">
-              <input
-                type="text"
-                value={newColTitle}
-                onChange={(e) => setNewColTitle(e.target.value)}
-                placeholder="Column name (e.g. Risks)"
-                className="w-full text-xs bg-slate-950 border border-white/10 rounded-xl py-2 px-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                autoFocus
-                required
-              />
-              <div className="flex gap-2 justify-end">
-                <button
-                  type="button"
-                  onClick={() => setIsAddingCol(false)}
-                  className="px-2.5 py-1.5 text-[10px] font-bold text-slate-400 bg-transparent border border-white/5 hover:border-white/10 rounded-lg transition-colors cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-2.5 py-1.5 text-[10px] font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-lg transition-colors cursor-pointer"
-                >
-                  Add
-                </button>
-              </div>
-            </form>
-          ) : (
-            <button
-              onClick={() => setIsAddingCol(true)}
-              className="w-full p-4 border border-dashed border-white/10 hover:border-indigo-500/50 hover:bg-indigo-950/5 text-slate-400 hover:text-indigo-400 rounded-2xl flex items-center justify-center gap-2 text-sm font-semibold transition-all duration-150 cursor-pointer"
-            >
-              <PlusCircle className="w-4 h-4" />
-              <span>Add Column</span>
-            </button>
-          )}
-        </div>
-      )}
 
       {/* Wooden Chalk Ledge Bar */}
       {boardTheme === 'chalkboard' && (

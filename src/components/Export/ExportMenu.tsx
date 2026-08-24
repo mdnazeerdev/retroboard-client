@@ -15,36 +15,37 @@ export const ExportMenu: React.FC = () => {
     return document.getElementById('retro-board-wrapper') || document.getElementById('retro-board-columns');
   };
 
-  // 1. Export as HTML Document (100% Visual Replica of Chalkboard Design)
+  // 1. Export as HTML Document (100% Visual Replica of Downloaded Design)
   const exportHTML = () => {
     setIsOpen(false);
     try {
       let columnsHTML = '';
-      const stickyColors = ['#a7f3d0', '#fbcfe8', '#fef08a', '#bae6fd'];
-      const stickyTextColors = ['#064e3b', '#831843', '#713f12', '#0c4a6e'];
-      const chalkUnderlines = ['border-bottom: 4px solid #4ade80; color: #86efac;', 'border-bottom: 4px solid #f472b6; color: #f472b6;', 'border-bottom: 4px solid #fde047; color: #fde047;', 'border-bottom: 4px solid #38bdf8; color: #38bdf8;'];
+      const colorPalettes = [
+        { bg: "#c9e8a8", pin: "#3a9e6e" }, // green
+        { bg: "#f6c4dc", pin: "#e85a7a" }, // pink
+        { bg: "#fbe58a", pin: "#e8c74e" }, // yellow
+        { bg: "#a9d8f0", pin: "#e04545" }, // blue
+        { bg: "#f7c98e", pin: "#e05a5a" }, // orange
+      ];
+      const columnAccents = ['#7cc576', '#e8729a', '#f0a94e', '#5eb3e8'];
 
       room.columns.forEach((col, index) => {
         const colCards = room.cards.filter(c => c.columnId === col.id);
         let cardsHTML = '';
-        const underlineStyle = chalkUnderlines[index % 4];
+        const accent = columnAccents[index % 4];
 
         colCards.forEach((card, cardIdx) => {
-          const color = stickyColors[(index + cardIdx) % 4];
-          const textColor = stickyTextColors[(index + cardIdx) % 4];
+          const palette = colorPalettes[(index + cardIdx) % colorPalettes.length];
           const cardText = card.revealed ? card.text : '🔒 [Hidden Content]';
           const formattedText = cardText.replace(/\n/g, '<br/>');
-          const pushpins = ['📌', '📍', '📌', '📍'];
-          const pushpin = pushpins[cardIdx % 4];
 
           cardsHTML += `
-            <div class="sticky-card" style="background: ${color}; color: ${textColor};">
-              <div class="pushpin">${pushpin}</div>
-              <div class="card-header">
-                <span class="author">${card.authorName}</span>
-                <span class="date">${new Date(card.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+            <div class="sticky-card" style="background: ${palette.bg};">
+              <span class="pin-dot" style="background: ${palette.pin};"></span>
+              <p class="card-body">${formattedText}</p>
+              <div class="card-meta">
+                ${card.authorName} • ${new Date(card.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
               </div>
-              <div class="card-body">${formattedText}</div>
               ${card.facilitatorNotes ? `<div class="notes">Note: ${card.facilitatorNotes}</div>` : ''}
             </div>
           `;
@@ -52,8 +53,13 @@ export const ExportMenu: React.FC = () => {
 
         columnsHTML += `
           <div class="column-wrapper">
-            <h2 class="col-title" style="${underlineStyle}">${col.title}</h2>
-            <div class="cards-container">${cardsHTML || '<p class="empty">No cards submitted</p>'}</div>
+            <div class="col-header">
+              <h2 class="col-title" style="color: ${accent};">${col.title}</h2>
+              <svg width="100%" height="6" viewBox="0 0 140 6" preserveAspectRatio="none">
+                <path d="M0,3 Q17,0 35,3 T70,3 T105,3 T140,3" stroke="${accent}" stroke-width="2" fill="none" opacity="0.75" />
+              </svg>
+            </div>
+            <div class="cards-container">${cardsHTML || '<p class="empty">No notes</p>'}</div>
           </div>
         `;
       });
@@ -66,111 +72,112 @@ export const ExportMenu: React.FC = () => {
   <title>Retroboard: ${room.name}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 20px;
-      background-color: #0b1310;
-      font-family: 'Patrick Hand', 'Caveat', cursive, sans-serif;
+      padding: 18px;
+      background: #0b1310;
+      font-family: 'Inter', system-ui, sans-serif;
       min-height: 100vh;
       display: flex;
       justify-content: center;
       align-items: center;
     }
-    .chalkboard-frame {
+    .frame {
       width: 100%;
-      max-width: 1400px;
-      background-color: #12211b;
-      background-image: 
-        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.04) 0%, transparent 60%),
-        radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.02) 0%, transparent 40%);
-      border: 16px solid #3e2412;
-      box-shadow: inset 0 0 40px rgba(0,0,0,0.85), 0 25px 60px rgba(0,0,0,0.75);
-      border-radius: 28px;
-      padding: 24px;
-      position: relative;
-      color: #f1f5f9;
+      max-width: 1350px;
+      background: linear-gradient(155deg, #6b4423, #4a2f18);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
     }
-    .board-header {
-      background: rgba(15, 23, 42, 0.7);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 16px;
-      padding: 12px 20px;
+    .board {
+      width: 100%;
+      background: radial-gradient(ellipse at top, #1e5240 0%, #123a2c 55%, #0c2e22 100%);
+      border-radius: 8px;
+      padding-bottom: 28px;
+      box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.55);
+    }
+    .toolbar {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 24px;
+      justify-content: space-between;
+      padding: 16px 28px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 28px;
     }
-    .board-title { font-family: 'Caveat', cursive; font-size: 32px; font-weight: bold; margin: 0; color: #ffffff; }
-    .board-meta { font-size: 16px; color: #cbd5e1; }
+    .toolbar-left { display: flex; align-items: center; gap: 12px; }
+    .logo { width: 28px; height: 28px; border-radius: 7px; background: linear-gradient(135deg, #f0a94e, #e8729a); }
+    .board-title { color: #f2f2ea; font-size: 15px; font-weight: 600; }
     .columns-grid {
       display: grid;
-      grid-template-cols: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 24px;
-      align-items: start;
+      grid-template-cols: repeat(4, 1fr);
+      padding: 0 28px;
+      gap: 0;
     }
     .column-wrapper {
-      border-right: 2px dashed rgba(255, 255, 255, 0.2);
-      padding-right: 20px;
-      min-height: 450px;
+      padding: 0 16px;
+      min-height: 200px;
+      border-right: 1px dashed rgba(255, 255, 255, 0.15);
     }
     .column-wrapper:last-child { border-right: none; }
+    .col-header { margin-bottom: 20px; }
     .col-title {
-      font-family: 'Caveat', cursive;
-      font-size: 36px;
-      font-weight: bold;
-      margin-top: 0;
-      margin-bottom: 20px;
-      padding-bottom: 4px;
-      display: inline-block;
+      font-family: 'Kalam', 'Comic Sans MS', cursive;
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0 0 4px 0;
     }
-    .cards-container { display: flex; flex-direction: column; gap: 16px; }
+    .cards-container { display: flex; flex-direction: column; gap: 14px; }
     .sticky-card {
+      border-radius: 3px;
+      padding: 16px 14px 12px;
+      box-shadow: 2px 4px 10px rgba(0,0,0,0.35);
       position: relative;
-      border-radius: 12px;
-      padding: 16px;
-      box-shadow: 0 10px 20px -5px rgba(0,0,0,0.4), 0 6px 6px -4px rgba(0,0,0,0.2);
       transform: rotate(-1deg);
-      transition: transform 0.2s;
     }
-    .sticky-card:nth-child(even) { transform: rotate(1.2deg); }
-    .pushpin { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); font-size: 18px; }
-    .card-header { display: flex; justify-content: space-between; font-size: 14px; font-weight: bold; opacity: 0.85; margin-bottom: 8px; }
-    .card-body { font-family: 'Caveat', cursive; font-size: 24px; font-weight: bold; line-height: 1.25; word-wrap: break-word; }
-    .notes { margin-top: 8px; font-size: 14px; background: rgba(0,0,0,0.08); padding: 6px; border-radius: 6px; }
-    .empty { font-size: 16px; color: #94a3b8; font-style: italic; }
-    .chalk-ledge {
-      margin-top: 30px;
-      background: #2b180b;
-      border-top: 3px solid #1a0e06;
-      border-radius: 8px;
-      padding: 10px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .sticky-card:nth-child(even) { transform: rotate(1.5deg); }
+    .pin-dot {
+      position: absolute;
+      top: -7px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      box-shadow: 0 2px 3px rgba(0,0,0,0.4);
     }
-    .chalk-sticks { display: flex; gap: 8px; }
-    .stick { width: 30px; h: 8px; height: 8px; border-radius: 2px; }
+    .card-body {
+      font-family: 'Kalam', 'Comic Sans MS', cursive;
+      font-size: 14.5px;
+      line-height: 1.35;
+      color: #2a2a2a;
+      font-weight: 600;
+      margin: 0 0 12px 0;
+      word-break: break-word;
+    }
+    .card-meta {
+      font-family: 'Kalam', 'Comic Sans MS', cursive;
+      font-size: 11px;
+      color: rgba(0,0,0,0.55);
+    }
+    .notes { margin-top: 8px; font-size: 12px; background: rgba(0,0,0,0.06); padding: 4px 8px; border-radius: 4px; }
+    .empty { font-size: 13px; color: rgba(255,255,255,0.4); font-style: italic; }
   </style>
 </head>
 <body>
-  <div class="chalkboard-frame">
-    <div class="board-header">
-      <h1 class="board-title">Retroboard: ${room.name}</h1>
-      <div class="board-meta">Sprint: ${room.sprintInfo.sprintNo || '24'} | Facilitator: ${room.sprintInfo.facilitatorName || 'Facilitator'}</div>
-    </div>
-    <div class="columns-grid">${columnsHTML}</div>
-    <div class="chalk-ledge">
-      <div class="chalk-sticks">
-        <span class="stick" style="background:#ffffff;"></span>
-        <span class="stick" style="background:#fde047;"></span>
-        <span class="stick" style="background:#f472b6;"></span>
-        <span class="stick" style="background:#38bdf8;"></span>
+  <div class="frame">
+    <div class="board">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="logo"></div>
+          <span class="board-title">Retroboard: ${room.name}</span>
+        </div>
+        <div style="color: rgba(255,255,255,0.7); font-size: 13px;">Team: ${room.sprintInfo.teamName || 'Team Alpha'}</div>
       </div>
-      <div style="font-size:14px; color:#cbd5e1;">🧹 FELT ERASER</div>
+      <div class="columns-grid">${columnsHTML}</div>
     </div>
   </div>
 </body>
@@ -401,10 +408,14 @@ export const ExportMenu: React.FC = () => {
         <>
           <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
           
-          <div className="absolute right-0 mt-2 z-50 w-48 bg-slate-950/95 border border-white/10 rounded-xl p-1.5 shadow-2xl flex flex-col gap-0.5 glass-panel">
+          <div className={`absolute right-0 mt-2 z-50 w-52 rounded-xl p-2 shadow-2xl flex flex-col gap-1 border ${
+            boardTheme === 'light' ? 'bg-white border-slate-300 text-slate-900 shadow-xl' : 'bg-slate-900 border-white/15 text-slate-100 shadow-black/90'
+          }`}>
             <button
               onClick={exportPDF}
-              className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-indigo-600/30 transition-all duration-100 text-left cursor-pointer"
+              className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-100 text-left cursor-pointer ${
+                boardTheme === 'light' ? 'hover:bg-slate-100 text-slate-800' : 'hover:bg-indigo-600/30 text-slate-200 hover:text-white'
+              }`}
             >
               <FileText className="w-3.5 h-3.5 text-indigo-400" />
               <span>Export as PDF (Replica)</span>
@@ -412,7 +423,9 @@ export const ExportMenu: React.FC = () => {
 
             <button
               onClick={exportHTML}
-              className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-indigo-600/30 transition-all duration-100 text-left cursor-pointer"
+              className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-100 text-left cursor-pointer ${
+                boardTheme === 'light' ? 'hover:bg-slate-100 text-slate-800' : 'hover:bg-indigo-600/30 text-slate-200 hover:text-white'
+              }`}
             >
               <Code className="w-3.5 h-3.5 text-cyan-400" />
               <span>Export as HTML (Replica)</span>
@@ -420,7 +433,9 @@ export const ExportMenu: React.FC = () => {
             
             <button
               onClick={exportPNG}
-              className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-indigo-600/30 transition-all duration-100 text-left cursor-pointer"
+              className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-100 text-left cursor-pointer ${
+                boardTheme === 'light' ? 'hover:bg-slate-100 text-slate-800' : 'hover:bg-indigo-600/30 text-slate-200 hover:text-white'
+              }`}
             >
               <Image className="w-3.5 h-3.5 text-purple-400" />
               <span>Export as PNG (Replica)</span>
@@ -428,7 +443,9 @@ export const ExportMenu: React.FC = () => {
             
             <button
               onClick={exportCSV}
-              className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-indigo-600/30 transition-all duration-100 text-left cursor-pointer"
+              className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-100 text-left cursor-pointer ${
+                boardTheme === 'light' ? 'hover:bg-slate-100 text-slate-800' : 'hover:bg-indigo-600/30 text-slate-200 hover:text-white'
+              }`}
             >
               <Table className="w-3.5 h-3.5 text-emerald-400" />
               <span>Export as CSV</span>
@@ -436,7 +453,9 @@ export const ExportMenu: React.FC = () => {
             
             <button
               onClick={exportJSON}
-              className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-indigo-600/30 transition-all duration-100 text-left cursor-pointer"
+              className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-100 text-left cursor-pointer ${
+                boardTheme === 'light' ? 'hover:bg-slate-100 text-slate-800' : 'hover:bg-indigo-600/30 text-slate-200 hover:text-white'
+              }`}
             >
               <FileJson className="w-3.5 h-3.5 text-amber-400" />
               <span>Export as JSON</span>

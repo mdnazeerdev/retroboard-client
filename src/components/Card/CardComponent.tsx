@@ -8,6 +8,7 @@ import {
 import { GifSearchModal } from './GifSearchModal';
 import { ConfirmModal } from '../ConfirmModal';
 import { formatBulletText, handleBulletKeyDown } from '../../utils/bulletUtils';
+import { timeAgo } from '../../utils/timeAgo';
 
 interface CardComponentProps {
   card: Card;
@@ -125,78 +126,92 @@ export const CardComponent: React.FC<CardComponentProps> = ({ card }) => {
     addToast('info', 'Facilitator note deleted.');
   };
 
-  // Card text reveal filter logic: hide content for everyone except author when unrevealed
+  // Card text reveal filter logic
   const isHidden = !card.revealed && !isAuthor;
 
-  // Sticky note color mapping
-  const colIndex = room.columns.findIndex(c => c.id === card.columnId);
-  const stickyColors = ['sticky-note-green', 'sticky-note-pink', 'sticky-note-yellow', 'sticky-note-blue'];
-  const stickyColorClass = stickyColors[(colIndex >= 0 ? colIndex : 0) % 4];
+  // Note Color Palette mapping matching StickyNote.tsx
+  const colIndex = room?.columns.findIndex(c => c.id === card.columnId) ?? 0;
+  const colorPalettes = [
+    { bg: "#c9e8a8", pin: "#3a9e6e" }, // green
+    { bg: "#f6c4dc", pin: "#e85a7a" }, // pink
+    { bg: "#fbe58a", pin: "#e8c74e" }, // yellow
+    { bg: "#a9d8f0", pin: "#e04545" }, // blue
+    { bg: "#f7c98e", pin: "#e05a5a" }, // orange
+  ];
+  const cardIdHash = card.id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+  const palette = colorPalettes[(colIndex + cardIdHash) % colorPalettes.length];
+  const rotations = [-2, 1.5, -1, 2, -1.5, 1];
+  const noteRotation = rotations[cardIdHash % rotations.length];
   const isClassroomTheme = boardTheme === 'chalkboard' || boardTheme === 'corkboard';
+  const isLightMode = boardTheme === 'light';
+  const useStickyNoteStyle = isClassroomTheme || isLightMode;
+
+  if (!room || !currentUser) return null;
 
   return (
-    <div className={`glass-card p-3 rounded-2xl relative flex flex-col gap-2 group border transition-transform ${
-      isClassroomTheme ? `${stickyColorClass} rotate-[-0.5deg] hover:rotate-0 hover:scale-[1.01] shadow-lg border-black/10` : isAuthor ? 'border-indigo-500/20 shadow-lg shadow-indigo-950/10' : 'border-white/5'
-    }`}>
-      {/* 3D Pushpin for classroom theme */}
-      {isClassroomTheme && (
-        <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10 text-base drop-shadow-md select-none">
-          📌
-        </div>
+    <div 
+      className={`relative group transition-all duration-150 select-none ${
+        useStickyNoteStyle 
+          ? 'retro-note-card w-full rounded-[3px] p-[16px_14px_12px] shadow-[2px_4px_10px_rgba(0,0,0,0.35)] cursor-grab' 
+          : isAuthor ? 'glass-card p-3 rounded-2xl border-indigo-500/20 shadow-lg' : 'glass-card p-3 rounded-2xl border-white/5'
+      }`}
+      style={useStickyNoteStyle ? { background: palette.bg, transform: `rotate(${noteRotation}deg)` } : undefined}
+      onMouseEnter={(e) => {
+        if (useStickyNoteStyle) {
+          e.currentTarget.style.transform = 'rotate(0deg) scale(1.04)';
+          e.currentTarget.style.zIndex = '30';
+          e.currentTarget.style.boxShadow = '4px 8px 16px rgba(0,0,0,0.45)';
+        }
+      }}
+      onMouseLeave={(e) => {
+        if (useStickyNoteStyle) {
+          e.currentTarget.style.transform = `rotate(${noteRotation}deg) scale(1)`;
+          e.currentTarget.style.zIndex = '1';
+          e.currentTarget.style.boxShadow = '2px 4px 10px rgba(0,0,0,0.25)';
+        }
+      }}
+    >
+      {/* 3D Circular Pin dot matching StickyNote.tsx */}
+      {useStickyNoteStyle && (
+        <span className="absolute -top-[7px] left-1/2 -translate-x-1/2 w-[13px] h-[13px] rounded-full shadow-[0_2px_3px_rgba(0,0,0,0.3)] pointer-events-none" style={{ background: palette.pin }} />
       )}
-      {/* 1. Header Information */}
-      <div className="flex items-center justify-between text-[10px] text-slate-500 font-semibold uppercase tracking-wider select-none">
-        <div className="flex items-center gap-1.5">
-          <span className={isClassroomTheme ? 'font-chalk text-base font-bold text-slate-800 tracking-normal' : 'text-slate-400 bg-slate-900 px-1.5 py-0.5 rounded border border-white/5'}>
-            {isAuthor ? 'You' : card.authorName}
-          </span>
-          <span>•</span>
-          <span className={isClassroomTheme ? 'font-chalk text-xs font-semibold text-slate-700' : ''}>{new Date(card.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-        </div>
 
-        {/* Mask Badge */}
-        <div className="flex items-center gap-1">
-          {!card.revealed && !room.revealAll && (
-            <span className="flex items-center gap-0.5 text-amber-400/80">
-              <EyeOff className="w-3 h-3" /> Anonymous
-            </span>
-          )}
-          {canModify && (
-            <button
-              onClick={handleToggleReveal}
-              title={card.revealed ? 'Hide card contents' : 'Reveal card contents'}
-              className="text-slate-500 hover:text-slate-300 ml-1.5 transition-colors cursor-pointer"
-            >
-              {card.revealed ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5 text-amber-400" />}
-            </button>
-          )}
-        </div>
-      </div>
+      {/* Delete button (top right on hover) matching StickyNote.tsx */}
+      {canModify && useStickyNoteStyle && (
+        <button
+          type="button"
+          onClick={() => setShowDeleteConfirm(true)}
+          className="absolute top-1 right-1 p-1 border-none bg-transparent cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity rounded text-black/50 hover:text-black/80 z-30"
+          aria-label="Delete note"
+        >
+          <X size={13} />
+        </button>
+      )}
 
       {/* 2. Text / Edit Area */}
-      <div className="text-sm text-slate-200 break-words leading-relaxed">
+      <div className="text-sm break-words leading-relaxed">
         {isEditing ? (
           <div className="space-y-2">
             <textarea
               value={editText}
               onChange={(e) => setEditText(e.target.value)}
               onKeyDown={(e) => handleBulletKeyDown(e, editText, setEditText, handleSaveText)}
-              className="w-full text-sm bg-slate-950 border border-white/10 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y min-h-[80px] max-h-[40vh] select-text"
+              className="w-full text-sm font-kalam bg-white/90 border border-black/10 rounded p-2 text-slate-900 focus:outline-none resize-y min-h-[60px]"
               autoFocus
             />
             <div className="flex items-center justify-between">
-              <span className="text-[10px] text-slate-500 font-medium">Enter for bullet line • Ctrl+Enter to save</span>
+              <span className="text-[10px] text-slate-600 font-medium">Enter for bullet line • Ctrl+Enter to save</span>
               <div className="flex justify-end gap-1.5">
                 <button
                   onClick={() => setIsEditing(false)}
-                  className="p-1.5 text-rose-400 hover:bg-white/5 rounded-lg border border-rose-500/10 cursor-pointer"
+                  className="p-1 text-slate-600 hover:text-slate-900 rounded"
                   title="Cancel"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
                 <button
                   onClick={handleSaveText}
-                  className="p-1.5 text-emerald-400 hover:bg-white/5 rounded-lg border border-emerald-500/10 cursor-pointer"
+                  className="p-1 text-emerald-700 font-bold rounded"
                   title="Save Changes"
                 >
                   <Save className="w-3.5 h-3.5" />
@@ -207,30 +222,41 @@ export const CardComponent: React.FC<CardComponentProps> = ({ card }) => {
         ) : (
           <div>
             {isHidden ? (
-              <div className="py-2 px-3 bg-slate-950/40 rounded-xl border border-dashed border-white/5 text-slate-500 text-xs flex items-center gap-1.5 italic select-none">
+              <div className="py-2 px-3 bg-black/10 rounded text-slate-700 text-xs flex items-center gap-1.5 italic select-none">
                 <span>🔒 Content hidden until revealed</span>
               </div>
             ) : (
               <div 
-                className={`whitespace-pre-wrap space-y-1 ${isClassroomTheme ? 'font-chalk text-lg sm:text-xl font-bold text-slate-900 leading-snug' : ''}`}
+                className={useStickyNoteStyle ? 'font-kalam text-[14.5px] font-semibold text-[#2a2a2a] leading-[1.35] mb-3.5 select-text space-y-1 break-words [overflow-wrap:anywhere] [word-break:break-word] whitespace-pre-wrap' : 'text-slate-200 break-words [overflow-wrap:anywhere] whitespace-pre-wrap'}
                 onDoubleClick={() => canModify && setIsEditing(true)}
               >
                 {card.text.split('\n').map((line, idx) => {
                   const trimmed = line.trim();
-                  if (trimmed.startsWith('•') || trimmed.startsWith('-') || trimmed.startsWith('*')) {
-                    const content = trimmed.replace(/^[•\-\*]\s*/, '');
-                    return (
-                      <div key={idx} className="flex items-start gap-2">
-                        <span className="text-indigo-400 font-bold select-none">•</span>
-                        <span>{content}</span>
-                      </div>
-                    );
-                  }
-                  return <div key={idx}>{line}</div>;
+                  if (!trimmed) return <div key={idx} className="h-1" />;
+                  return (
+                    <div key={idx} className="flex items-start gap-1.5 min-w-0">
+                      <span className="text-[#2a2a2a]/70 font-bold select-none text-xs leading-5 flex-shrink-0">•</span>
+                      <span className="flex-1 min-w-0 break-words [overflow-wrap:anywhere] [word-break:break-word]">{trimmed.replace(/^[•\-\*]\s*/, '')}</span>
+                    </div>
+                  );
                 })}
               </div>
             )}
           </div>
+        )}
+      </div>
+
+      {/* Author & Timestamp metadata at bottom matching StickyNote.tsx */}
+      <div className="flex items-center justify-between select-none">
+        <span className={useStickyNoteStyle ? 'font-kalam text-[11px] text-[#2a2a2a]/75 block font-medium' : 'text-[10px] text-slate-400 font-semibold'}>
+          {isAuthor ? 'You' : card.authorName} • {timeAgo(card.createdAt)}
+        </span>
+
+        {/* Mask / Reveal Badge */}
+        {!card.revealed && !room.revealAll && (
+          <span className="flex items-center gap-0.5 text-[10px] text-black/60 font-kalam">
+            <EyeOff className="w-3 h-3" /> Anonymous
+          </span>
         )}
       </div>
 

@@ -81,28 +81,38 @@ export const TimerComponent: React.FC = () => {
             </button>
 
             {showPresets && (
-              <div className="absolute right-0 top-8 z-50 bg-slate-950/95 border border-white/10 rounded-xl p-2 shadow-2xl flex flex-col gap-1 w-28 glass-panel">
+              <div className={`absolute right-0 top-8 z-50 rounded-xl p-2 shadow-2xl flex flex-col gap-1 w-32 border ${
+                boardTheme === 'light' ? 'bg-white border-slate-300 text-slate-900 shadow-xl' : 'bg-slate-900 border-white/15 text-slate-100 shadow-black/90'
+              }`}>
                 <button
                   onClick={() => handlePresetChange(60)}
-                  className="text-xs font-semibold text-left px-2 py-1.5 rounded-lg hover:bg-indigo-600/30 text-indigo-200 transition-all duration-150"
+                  className={`text-xs font-semibold text-left px-2.5 py-1.5 rounded-lg transition-all duration-150 ${
+                    boardTheme === 'light' ? 'hover:bg-slate-100 text-slate-800' : 'hover:bg-indigo-600/30 text-indigo-200'
+                  }`}
                 >
                   1 Minute
                 </button>
                 <button
                   onClick={() => handlePresetChange(180)}
-                  className="text-xs font-semibold text-left px-2 py-1.5 rounded-lg hover:bg-indigo-600/30 text-indigo-200 transition-all duration-150"
+                  className={`text-xs font-semibold text-left px-2.5 py-1.5 rounded-lg transition-all duration-150 ${
+                    boardTheme === 'light' ? 'hover:bg-slate-100 text-slate-800' : 'hover:bg-indigo-600/30 text-indigo-200'
+                  }`}
                 >
                   3 Minutes
                 </button>
                 <button
                   onClick={() => handlePresetChange(300)}
-                  className="text-xs font-semibold text-left px-2 py-1.5 rounded-lg hover:bg-indigo-600/30 text-indigo-200 transition-all duration-150"
+                  className={`text-xs font-semibold text-left px-2.5 py-1.5 rounded-lg transition-all duration-150 ${
+                    boardTheme === 'light' ? 'hover:bg-slate-100 text-slate-800' : 'hover:bg-indigo-600/30 text-indigo-200'
+                  }`}
                 >
                   5 Minutes
                 </button>
                 <button
                   onClick={() => handlePresetChange(600)}
-                  className="text-xs font-semibold text-left px-2 py-1.5 rounded-lg hover:bg-indigo-600/30 text-indigo-200 transition-all duration-150"
+                  className={`text-xs font-semibold text-left px-2.5 py-1.5 rounded-lg transition-all duration-150 ${
+                    boardTheme === 'light' ? 'hover:bg-slate-100 text-slate-800' : 'hover:bg-indigo-600/30 text-indigo-200'
+                  }`}
                 >
                   10 Minutes
                 </button>
