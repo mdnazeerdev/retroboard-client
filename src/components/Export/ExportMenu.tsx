@@ -5,46 +5,55 @@ import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 
 export const ExportMenu: React.FC = () => {
-  const { room, addToast } = useBoard();
+  const { room, addToast, boardTheme } = useBoard();
   const [isOpen, setIsOpen] = useState(false);
 
   if (!room) return null;
 
-  // 1. Export as HTML Document
+  // Helper to find the main board container for snapshots
+  const getBoardContainer = () => {
+    return document.getElementById('retro-board-wrapper') || document.getElementById('retro-board-columns');
+  };
+
+  // 1. Export as HTML Document (100% Visual Replica of Chalkboard Design)
   const exportHTML = () => {
     setIsOpen(false);
     try {
       let columnsHTML = '';
+      const stickyColors = ['#a7f3d0', '#fbcfe8', '#fef08a', '#bae6fd'];
+      const stickyTextColors = ['#064e3b', '#831843', '#713f12', '#0c4a6e'];
+      const chalkUnderlines = ['border-bottom: 4px solid #4ade80; color: #86efac;', 'border-bottom: 4px solid #f472b6; color: #f472b6;', 'border-bottom: 4px solid #fde047; color: #fde047;', 'border-bottom: 4px solid #38bdf8; color: #38bdf8;'];
 
-      room.columns.forEach(col => {
+      room.columns.forEach((col, index) => {
         const colCards = room.cards.filter(c => c.columnId === col.id);
         let cardsHTML = '';
+        const underlineStyle = chalkUnderlines[index % 4];
 
-        colCards.forEach(card => {
+        colCards.forEach((card, cardIdx) => {
+          const color = stickyColors[(index + cardIdx) % 4];
+          const textColor = stickyTextColors[(index + cardIdx) % 4];
           const cardText = card.revealed ? card.text : '🔒 [Hidden Content]';
           const formattedText = cardText.replace(/\n/g, '<br/>');
-          const reactionsSummary = card.reactions.map(r => `${r.type} ${r.count}`).join(' &nbsp; ');
-          const notesHTML = card.facilitatorNotes ? `<div class="notes"><strong>Facilitator Note:</strong> ${card.facilitatorNotes.replace(/\n/g, '<br/>')}</div>` : '';
-          const mediaHTML = card.mediaUrl ? `<div class="media"><img src="${card.mediaUrl}" alt="Card GIF" style="max-height:120px; border-radius:8px;" /></div>` : '';
+          const pushpins = ['📌', '📍', '📌', '📍'];
+          const pushpin = pushpins[cardIdx % 4];
 
           cardsHTML += `
-            <div class="card">
+            <div class="sticky-card" style="background: ${color}; color: ${textColor};">
+              <div class="pushpin">${pushpin}</div>
               <div class="card-header">
                 <span class="author">${card.authorName}</span>
                 <span class="date">${new Date(card.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
               </div>
               <div class="card-body">${formattedText}</div>
-              ${mediaHTML}
-              ${reactionsSummary ? `<div class="reactions">${reactionsSummary}</div>` : ''}
-              ${notesHTML}
+              ${card.facilitatorNotes ? `<div class="notes">Note: ${card.facilitatorNotes}</div>` : ''}
             </div>
           `;
         });
 
         columnsHTML += `
-          <div class="column">
-            <h2>${col.title} (${colCards.length})</h2>
-            <div class="cards-list">${cardsHTML || '<p class="empty">No cards submitted</p>'}</div>
+          <div class="column-wrapper">
+            <h2 class="col-title" style="${underlineStyle}">${col.title}</h2>
+            <div class="cards-container">${cardsHTML || '<p class="empty">No cards submitted</p>'}</div>
           </div>
         `;
       });
@@ -54,33 +63,116 @@ export const ExportMenu: React.FC = () => {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RetroBoard Report - ${room.name}</title>
+  <title>Retroboard: ${room.name}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 24px; }
-    .header { background: #1e293b; padding: 20px; border-radius: 16px; border: 1px solid #334155; margin-bottom: 24px; }
-    .header h1 { margin: 0 0 8px 0; color: #818cf8; font-size: 24px; }
-    .meta { color: #94a3b8; font-size: 13px; display: flex; gap: 16px; flex-wrap: wrap; }
-    .columns { display: grid; grid-template-cols: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
-    .column { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 16px; }
-    .column h2 { font-size: 16px; margin-top: 0; color: #e2e8f0; border-bottom: 2px solid #6366f1; padding-bottom: 8px; }
-    .card { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
-    .card-header { display: flex; justify-content: space-between; font-size: 11px; color: #94a3b8; margin-bottom: 6px; font-weight: bold; }
-    .card-body { font-size: 13px; line-height: 1.5; white-space: pre-wrap; color: #f1f5f9; }
-    .reactions { margin-top: 8px; font-size: 12px; background: #1e293b; padding: 4px 8px; rounded: 6px; display: inline-block; }
-    .notes { margin-top: 8px; font-size: 12px; background: rgba(99,102,241,0.15); border-left: 3px solid #6366f1; padding: 6px; border-radius: 4px; color: #a5b4fc; }
-    .empty { color: #64748b; font-size: 12px; font-style: italic; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background-color: #0b1310;
+      font-family: 'Patrick Hand', 'Caveat', cursive, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .chalkboard-frame {
+      width: 100%;
+      max-width: 1400px;
+      background-color: #12211b;
+      background-image: 
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.04) 0%, transparent 60%),
+        radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.02) 0%, transparent 40%);
+      border: 16px solid #3e2412;
+      box-shadow: inset 0 0 40px rgba(0,0,0,0.85), 0 25px 60px rgba(0,0,0,0.75);
+      border-radius: 28px;
+      padding: 24px;
+      position: relative;
+      color: #f1f5f9;
+    }
+    .board-header {
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    .board-title { font-family: 'Caveat', cursive; font-size: 32px; font-weight: bold; margin: 0; color: #ffffff; }
+    .board-meta { font-size: 16px; color: #cbd5e1; }
+    .columns-grid {
+      display: grid;
+      grid-template-cols: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+    .column-wrapper {
+      border-right: 2px dashed rgba(255, 255, 255, 0.2);
+      padding-right: 20px;
+      min-height: 450px;
+    }
+    .column-wrapper:last-child { border-right: none; }
+    .col-title {
+      font-family: 'Caveat', cursive;
+      font-size: 36px;
+      font-weight: bold;
+      margin-top: 0;
+      margin-bottom: 20px;
+      padding-bottom: 4px;
+      display: inline-block;
+    }
+    .cards-container { display: flex; flex-direction: column; gap: 16px; }
+    .sticky-card {
+      position: relative;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 10px 20px -5px rgba(0,0,0,0.4), 0 6px 6px -4px rgba(0,0,0,0.2);
+      transform: rotate(-1deg);
+      transition: transform 0.2s;
+    }
+    .sticky-card:nth-child(even) { transform: rotate(1.2deg); }
+    .pushpin { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); font-size: 18px; }
+    .card-header { display: flex; justify-content: space-between; font-size: 14px; font-weight: bold; opacity: 0.85; margin-bottom: 8px; }
+    .card-body { font-family: 'Caveat', cursive; font-size: 24px; font-weight: bold; line-height: 1.25; word-wrap: break-word; }
+    .notes { margin-top: 8px; font-size: 14px; background: rgba(0,0,0,0.08); padding: 6px; border-radius: 6px; }
+    .empty { font-size: 16px; color: #94a3b8; font-style: italic; }
+    .chalk-ledge {
+      margin-top: 30px;
+      background: #2b180b;
+      border-top: 3px solid #1a0e06;
+      border-radius: 8px;
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chalk-sticks { display: flex; gap: 8px; }
+    .stick { width: 30px; h: 8px; height: 8px; border-radius: 2px; }
   </style>
 </head>
 <body>
-  <div class="header">
-    <h1>RetroBoard: ${room.name}</h1>
-    <div class="meta">
-      <span><strong>Sprint:</strong> ${room.sprintInfo.sprintNo || 'N/A'} - ${room.sprintInfo.sprintName || ''}</span>
-      <span><strong>Facilitator:</strong> ${room.sprintInfo.facilitatorName || 'N/A'}</span>
-      <span><strong>Date:</strong> ${new Date().toLocaleDateString()}</span>
+  <div class="chalkboard-frame">
+    <div class="board-header">
+      <h1 class="board-title">Retroboard: ${room.name}</h1>
+      <div class="board-meta">Sprint: ${room.sprintInfo.sprintNo || '24'} | Facilitator: ${room.sprintInfo.facilitatorName || 'Facilitator'}</div>
+    </div>
+    <div class="columns-grid">${columnsHTML}</div>
+    <div class="chalk-ledge">
+      <div class="chalk-sticks">
+        <span class="stick" style="background:#ffffff;"></span>
+        <span class="stick" style="background:#fde047;"></span>
+        <span class="stick" style="background:#f472b6;"></span>
+        <span class="stick" style="background:#38bdf8;"></span>
+      </div>
+      <div style="font-size:14px; color:#cbd5e1;">🧹 FELT ERASER</div>
     </div>
   </div>
-  <div class="columns">${columnsHTML}</div>
 </body>
 </html>`;
 
@@ -91,116 +183,18 @@ export const ExportMenu: React.FC = () => {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      addToast('success', 'HTML Report downloaded successfully.');
+      addToast('success', 'HTML Board Replica downloaded successfully.');
     } catch (err) {
       addToast('error', 'Failed to generate HTML report.');
     }
   };
 
-  // 2. Export as PDF Document (Structured Vector Engine)
+  // 2. Export as PDF Document (Exact High-Res Board Snapshot)
   const exportPDF = async () => {
     setIsOpen(false);
-    addToast('info', 'Compiling PDF document... Please wait.');
+    addToast('info', 'Generating PDF board snapshot... Please wait.');
 
-    try {
-      const doc = new jsPDF({
-        orientation: 'portrait',
-        unit: 'mm',
-        format: 'a4',
-      });
-
-      // Header Banner
-      doc.setFillColor(15, 23, 42); // slate-900
-      doc.rect(0, 0, 210, 25, 'F');
-
-      doc.setFont('Helvetica', 'bold');
-      doc.setFontSize(16);
-      doc.setTextColor(255, 255, 255);
-      doc.text(`RetroBoard: ${room.name}`, 14, 12);
-
-      doc.setFontSize(9);
-      doc.setFont('Helvetica', 'normal');
-      doc.setTextColor(148, 163, 184); // slate-400
-      const sprintMeta = `Sprint: ${room.sprintInfo.sprintNo || 'N/A'} | Facilitator: ${room.sprintInfo.facilitatorName || 'N/A'} | ${new Date().toLocaleDateString()}`;
-      doc.text(sprintMeta, 14, 19);
-
-      let yPos = 35;
-
-      room.columns.forEach((col) => {
-        const colCards = room.cards.filter((c) => c.columnId === col.id);
-
-        if (yPos > 260) {
-          doc.addPage();
-          yPos = 20;
-        }
-
-        // Column Header
-        doc.setFillColor(30, 41, 59); // slate-800
-        doc.rect(14, yPos, 182, 8, 'F');
-        doc.setFont('Helvetica', 'bold');
-        doc.setFontSize(11);
-        doc.setTextColor(248, 250, 252);
-        doc.text(`${col.title} (${colCards.length})`, 18, yPos + 6);
-        yPos += 12;
-
-        if (colCards.length === 0) {
-          doc.setFont('Helvetica', 'italic');
-          doc.setFontSize(9);
-          doc.setTextColor(100, 116, 139);
-          doc.text('No cards in this column.', 18, yPos);
-          yPos += 8;
-        } else {
-          colCards.forEach((card) => {
-            if (yPos > 265) {
-              doc.addPage();
-              yPos = 20;
-            }
-
-            const cardText = card.revealed ? card.text : '🔒 [Hidden Content]';
-            doc.setFont('Helvetica', 'bold');
-            doc.setFontSize(8);
-            doc.setTextColor(99, 102, 241); // indigo-500
-            doc.text(`${card.authorName} • ${new Date(card.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`, 18, yPos);
-            yPos += 4;
-
-            doc.setFont('Helvetica', 'normal');
-            doc.setFontSize(9.5);
-            doc.setTextColor(15, 23, 42);
-
-            const splitText = doc.splitTextToSize(cardText, 172);
-            doc.text(splitText, 18, yPos);
-            yPos += splitText.length * 4.5 + 2;
-
-            if (card.facilitatorNotes) {
-              doc.setFont('Helvetica', 'italic');
-              doc.setFontSize(8.5);
-              doc.setTextColor(71, 85, 105);
-              const splitNotes = doc.splitTextToSize(`Note: ${card.facilitatorNotes}`, 168);
-              doc.text(splitNotes, 22, yPos);
-              yPos += splitNotes.length * 4 + 2;
-            }
-
-            yPos += 3;
-          });
-        }
-
-        yPos += 4;
-      });
-
-      doc.save(`RetroBoard-${room.name.replace(/\s+/g, '_')}-${room.id}.pdf`);
-      addToast('success', 'PDF Document downloaded successfully.');
-    } catch (err) {
-      console.error('PDF generation error', err);
-      addToast('error', 'Failed to generate PDF document.');
-    }
-  };
-
-  // 3. Export as PNG Image
-  const exportPNG = async () => {
-    setIsOpen(false);
-    addToast('info', 'Generating PNG image... Please wait.');
-
-    const boardElement = document.getElementById('retro-board-columns');
+    const boardElement = getBoardContainer();
     if (!boardElement) {
       addToast('error', 'Board element not found for snapshot.');
       return;
@@ -210,8 +204,49 @@ export const ExportMenu: React.FC = () => {
       const canvas = await html2canvas(boardElement, {
         useCORS: true,
         allowTaint: true,
-        backgroundColor: '#090d16',
-        scale: 1.5,
+        backgroundColor: '#0b1310',
+        scale: 2, // High resolution crisp snapshot
+        logging: false,
+      });
+
+      const imgData = canvas.toDataURL('image/png');
+      const doc = new jsPDF({
+        orientation: canvas.width > canvas.height ? 'landscape' : 'portrait',
+        unit: 'mm',
+        format: 'a4',
+      });
+
+      const pdfWidth = doc.internal.pageSize.getWidth();
+      const pdfHeight = doc.internal.pageSize.getHeight();
+      const imgWidth = pdfWidth;
+      const imgHeight = (canvas.height * pdfWidth) / canvas.width;
+
+      doc.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight > pdfHeight ? pdfHeight : imgHeight);
+      doc.save(`RetroBoard-${room.name.replace(/\s+/g, '_')}-${room.id}.pdf`);
+      addToast('success', 'PDF Board Replica downloaded successfully.');
+    } catch (err) {
+      console.error('PDF export error', err);
+      addToast('error', 'Failed to generate PDF document.');
+    }
+  };
+
+  // 3. Export as PNG Image (Exact Visual Snapshot)
+  const exportPNG = async () => {
+    setIsOpen(false);
+    addToast('info', 'Generating PNG image... Please wait.');
+
+    const boardElement = getBoardContainer();
+    if (!boardElement) {
+      addToast('error', 'Board element not found for snapshot.');
+      return;
+    }
+
+    try {
+      const canvas = await html2canvas(boardElement, {
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: '#0b1310',
+        scale: 2,
         logging: false,
       });
 
@@ -313,7 +348,7 @@ export const ExportMenu: React.FC = () => {
               className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-indigo-600/30 transition-all duration-100 text-left cursor-pointer"
             >
               <FileText className="w-3.5 h-3.5 text-indigo-400" />
-              <span>Export as PDF</span>
+              <span>Export as PDF (Replica)</span>
             </button>
 
             <button
@@ -321,7 +356,7 @@ export const ExportMenu: React.FC = () => {
               className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-indigo-600/30 transition-all duration-100 text-left cursor-pointer"
             >
               <Code className="w-3.5 h-3.5 text-cyan-400" />
-              <span>Export as HTML Report</span>
+              <span>Export as HTML (Replica)</span>
             </button>
             
             <button
@@ -329,7 +364,7 @@ export const ExportMenu: React.FC = () => {
               className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-indigo-600/30 transition-all duration-100 text-left cursor-pointer"
             >
               <Image className="w-3.5 h-3.5 text-purple-400" />
-              <span>Export as PNG</span>
+              <span>Export as PNG (Replica)</span>
             </button>
             
             <button

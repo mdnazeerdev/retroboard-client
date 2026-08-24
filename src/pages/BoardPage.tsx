@@ -42,7 +42,7 @@ export const BoardPage: React.FC<BoardPageProps> = ({ onLeave }) => {
       className={`min-h-screen flex flex-col relative overflow-hidden select-none ${isClassroomTheme ? 'p-3 sm:p-5 bg-slate-950' : 'bg-slate-950'}`}
       onMouseMove={handleMouseMove}
     >
-      <div className={`flex-1 flex flex-col relative overflow-hidden ${isClassroomTheme ? 'wooden-board-frame' : ''}`}>
+      <div id="retro-board-wrapper" className={`flex-1 flex flex-col relative overflow-hidden ${isClassroomTheme ? 'wooden-board-frame' : ''}`}>
         {/* Background elements */}
         <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-indigo-500/5 rounded-full blur-[120px] pointer-events-none"></div>
         <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-pink-500/5 rounded-full blur-[120px] pointer-events-none"></div>

@@ -82,12 +82,17 @@ export const BoardHeader: React.FC<BoardHeaderProps> = ({ onLeave }) => {
       <div className="flex items-center gap-4 flex-wrap">
         <div className="flex flex-col">
           <div className="flex items-center gap-2">
-            <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 to-pink-400">
-              RetroBoard
-            </span>
-            <span className="text-xs px-2 py-0.5 rounded-full bg-slate-900 border border-white/10 text-slate-400 select-all font-mono">
-              #{room.id}
-            </span>
+            <div className="flex items-center gap-2">
+              <div className="grid grid-cols-2 gap-0.5 w-5 h-5 rounded overflow-hidden">
+                <span className="bg-emerald-400"></span>
+                <span className="bg-rose-400"></span>
+                <span className="bg-amber-300"></span>
+                <span className="bg-sky-400"></span>
+              </div>
+              <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-emerald-300 via-indigo-200 to-pink-300">
+                Retroboard: {room.name}
+              </span>
+            </div>
           </div>
           <span className="text-xs text-slate-400 font-semibold mt-0.5 truncate max-w-[200px]">
             {room.name}
