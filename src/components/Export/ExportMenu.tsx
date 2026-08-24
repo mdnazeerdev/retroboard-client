@@ -189,43 +189,102 @@ export const ExportMenu: React.FC = () => {
     }
   };
 
-  // 2. Export as PDF Document (Exact High-Res Board Snapshot)
+  // 2. Export as PDF Document (Visual Snapshot + Fail-proof Vector Fallback)
   const exportPDF = async () => {
     setIsOpen(false);
-    addToast('info', 'Generating PDF board snapshot... Please wait.');
+    addToast('info', 'Compiling PDF document... Please wait.');
 
     const boardElement = getBoardContainer();
-    if (!boardElement) {
-      addToast('error', 'Board element not found for snapshot.');
-      return;
-    }
 
     try {
-      const canvas = await html2canvas(boardElement, {
-        useCORS: true,
-        allowTaint: true,
-        backgroundColor: '#0b1310',
-        scale: 2, // High resolution crisp snapshot
-        logging: false,
-      });
+      if (boardElement) {
+        const canvas = await html2canvas(boardElement, {
+          useCORS: true,
+          allowTaint: true,
+          backgroundColor: '#0b1310',
+          scale: 1.5,
+          logging: false,
+        });
 
-      const imgData = canvas.toDataURL('image/png');
-      const doc = new jsPDF({
-        orientation: canvas.width > canvas.height ? 'landscape' : 'portrait',
-        unit: 'mm',
-        format: 'a4',
-      });
+        const imgData = canvas.toDataURL('image/png');
+        const doc = new jsPDF({
+          orientation: canvas.width > canvas.height ? 'landscape' : 'portrait',
+          unit: 'mm',
+          format: 'a4',
+        });
 
-      const pdfWidth = doc.internal.pageSize.getWidth();
-      const pdfHeight = doc.internal.pageSize.getHeight();
-      const imgWidth = pdfWidth;
-      const imgHeight = (canvas.height * pdfWidth) / canvas.width;
+        const pdfWidth = doc.internal.pageSize.getWidth();
+        const pdfHeight = doc.internal.pageSize.getHeight();
+        const imgWidth = pdfWidth;
+        const imgHeight = (canvas.height * pdfWidth) / canvas.width;
 
-      doc.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight > pdfHeight ? pdfHeight : imgHeight);
-      doc.save(`RetroBoard-${room.name.replace(/\s+/g, '_')}-${room.id}.pdf`);
-      addToast('success', 'PDF Board Replica downloaded successfully.');
+        doc.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight > pdfHeight ? pdfHeight : imgHeight);
+        doc.save(`RetroBoard-${room.name.replace(/\s+/g, '_')}-${room.id}.pdf`);
+        addToast('success', 'PDF Document downloaded successfully.');
+        return;
+      }
     } catch (err) {
-      console.error('PDF export error', err);
+      console.warn('HTML2Canvas snapshot failed, falling back to structured vector PDF generator...', err);
+    }
+
+    // Fail-proof structured PDF generator fallback
+    try {
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      doc.setFillColor(18, 33, 27);
+      doc.rect(0, 0, 210, 25, 'F');
+      doc.setFont('Helvetica', 'bold');
+      doc.setFontSize(16);
+      doc.setTextColor(255, 255, 255);
+      doc.text(`Retroboard: ${room.name}`, 14, 12);
+      doc.setFontSize(9);
+      doc.setFont('Helvetica', 'normal');
+      doc.setTextColor(203, 213, 225);
+      doc.text(`Sprint: ${room.sprintInfo.sprintNo || '24'} | Facilitator: ${room.sprintInfo.facilitatorName || 'Facilitator'} | ${new Date().toLocaleDateString()}`, 14, 19);
+
+      let yPos = 35;
+      room.columns.forEach((col) => {
+        const colCards = room.cards.filter(c => c.columnId === col.id);
+        if (yPos > 260) { doc.addPage(); yPos = 20; }
+        doc.setFillColor(43, 24, 11);
+        doc.rect(14, yPos, 182, 8, 'F');
+        doc.setFont('Helvetica', 'bold');
+        doc.setFontSize(11);
+        doc.setTextColor(253, 224, 71);
+        doc.text(`${col.title} (${colCards.length})`, 18, yPos + 6);
+        yPos += 12;
+
+        colCards.forEach((card) => {
+          if (yPos > 265) { doc.addPage(); yPos = 20; }
+          const cardText = card.revealed ? card.text : '🔒 [Hidden Content]';
+          doc.setFont('Helvetica', 'bold');
+          doc.setFontSize(8);
+          doc.setTextColor(99, 102, 241);
+          doc.text(`${card.authorName} • ${new Date(card.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`, 18, yPos);
+          yPos += 4;
+
+          doc.setFont('Helvetica', 'normal');
+          doc.setFontSize(9.5);
+          doc.setTextColor(15, 23, 42);
+          const splitText = doc.splitTextToSize(cardText, 172);
+          doc.text(splitText, 18, yPos);
+          yPos += splitText.length * 4.5 + 2;
+
+          if (card.facilitatorNotes) {
+            doc.setFont('Helvetica', 'italic');
+            doc.setFontSize(8.5);
+            doc.setTextColor(71, 85, 105);
+            const splitNotes = doc.splitTextToSize(`Note: ${card.facilitatorNotes}`, 168);
+            doc.text(splitNotes, 22, yPos);
+            yPos += splitNotes.length * 4 + 2;
+          }
+          yPos += 3;
+        });
+        yPos += 4;
+      });
+
+      doc.save(`RetroBoard-${room.name.replace(/\s+/g, '_')}-${room.id}.pdf`);
+      addToast('success', 'PDF Document downloaded successfully.');
+    } catch (fallbackErr) {
       addToast('error', 'Failed to generate PDF document.');
     }
   };

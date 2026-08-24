@@ -135,8 +135,8 @@ export const CardComponent: React.FC<CardComponentProps> = ({ card }) => {
   const isClassroomTheme = boardTheme === 'chalkboard' || boardTheme === 'corkboard';
 
   return (
-    <div className={`glass-card p-4 rounded-2xl relative flex flex-col gap-3 group border transition-transform ${
-      isClassroomTheme ? `${stickyColorClass} rotate-[-0.5deg] hover:rotate-0 hover:scale-[1.02] shadow-xl border-black/10` : isAuthor ? 'border-indigo-500/20 shadow-lg shadow-indigo-950/10' : 'border-white/5'
+    <div className={`glass-card p-3 rounded-2xl relative flex flex-col gap-2 group border transition-transform ${
+      isClassroomTheme ? `${stickyColorClass} rotate-[-0.5deg] hover:rotate-0 hover:scale-[1.01] shadow-lg border-black/10` : isAuthor ? 'border-indigo-500/20 shadow-lg shadow-indigo-950/10' : 'border-white/5'
     }`}>
       {/* 3D Pushpin for classroom theme */}
       {isClassroomTheme && (
@@ -212,7 +212,7 @@ export const CardComponent: React.FC<CardComponentProps> = ({ card }) => {
               </div>
             ) : (
               <div 
-                className={`whitespace-pre-wrap space-y-1 ${isClassroomTheme ? 'font-chalk text-xl font-bold text-slate-900 leading-snug' : ''}`}
+                className={`whitespace-pre-wrap space-y-1 ${isClassroomTheme ? 'font-chalk text-lg sm:text-xl font-bold text-slate-900 leading-snug' : ''}`}
                 onDoubleClick={() => canModify && setIsEditing(true)}
               >
                 {card.text.split('\n').map((line, idx) => {

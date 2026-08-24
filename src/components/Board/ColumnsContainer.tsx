@@ -191,9 +191,9 @@ export const ColumnsContainer: React.FC = () => {
             onDragOver={(e) => handleDragOver(e, col.id)}
             onDragLeave={handleDragLeave}
             onDrop={(e) => handleDrop(e, col.id)}
-            className={`w-80 flex-shrink-0 flex flex-col h-full ${
+            className={`w-72 sm:w-76 flex-shrink-0 flex flex-col h-full ${
               isClassroomTheme
-                ? `bg-transparent border-r border-dashed border-white/20 pr-4 pb-4 ${isDraggingOver ? 'bg-white/5 scale-[1.01]' : ''}`
+                ? `bg-transparent border-r border-dashed border-white/20 pr-3 pb-3 ${isDraggingOver ? 'bg-white/5 scale-[1.01]' : ''}`
                 : `rounded-2xl glass-panel border ${isDraggingOver ? 'border-indigo-500/50 bg-slate-900/80 scale-[1.01] shadow-2xl' : 'border-white/5'}`
             } transition-all duration-200`}
           >
@@ -201,7 +201,7 @@ export const ColumnsContainer: React.FC = () => {
             <div
               draggable={isFacilitator}
               onDragStart={(e) => handleColumnDragStart(e, col.id)}
-              className={`p-4 flex items-center justify-between border-b ${
+              className={`p-3 flex items-center justify-between border-b ${
                 isClassroomTheme ? 'border-white/10 mb-2' : 'border-white/5 column-gradient-' + (index % 4)
               } cursor-grab active:cursor-grabbing`}
             >
@@ -233,7 +233,7 @@ export const ColumnsContainer: React.FC = () => {
                   <h3 
                     onClick={() => startEditColumn(col.id, col.title)}
                     className={`font-bold text-slate-200 text-sm leading-6 flex-1 pb-1 ${
-                      isClassroomTheme ? `font-chalk text-3xl sm:text-4xl tracking-wide ${chalkStyle}` : ''
+                      isClassroomTheme ? `font-chalk text-2xl sm:text-3xl tracking-wide ${chalkStyle}` : ''
                     } ${isFacilitator ? 'hover:text-indigo-400 hover:underline cursor-pointer' : ''}`}
                   >
                     {col.title}
